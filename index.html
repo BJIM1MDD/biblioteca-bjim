@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un Minuto de Derecho · Biblioteca Jurídica BJIM</title>
+<meta name="description" content="Biblioteca jurídica dominicana: busque en cientos de libros, códigos, leyes y jurisprudencia y encuentre la página exacta en segundos.">
+<meta name="theme-color" content="#1B365D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --azul:#1B365D; --oro:#C9A24A; --crema:#FAF6EE; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--crema); font:16px/1.5 "Segoe UI", system-ui, Arial, sans-serif; color:#1f2a37; }
+  body { display:flex; flex-direction:column; }
+  header { background:var(--azul); color:#fff; display:flex; align-items:center; gap:12px; padding:8px 16px; flex:0 0 auto; }
+  header img { width:40px; height:40px; }
+  header .t b { font-family:Georgia, serif; font-size:18px; font-weight:600; display:block; line-height:1.2; }
+  header .t small { color:#E8D3A0; font-size:12.5px; }
+  header nav { margin-left:auto; display:flex; gap:14px; font-size:13.5px; }
+  header nav a { color:#E8D3A0; text-decoration:none; }
+  header nav a:hover { text-decoration:underline; }
+  main { position:relative; flex:1 1 auto; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  #carga { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:var(--crema); text-align:center; padding:24px; }
+  #carga img { width:132px; height:132px; animation:latido 1.6s ease-in-out infinite; }
+  @keyframes latido { 50% { transform:scale(1.05); } }
+  #carga p { margin:0; color:var(--azul); font-weight:600; }
+  #ayuda { display:none; max-width:440px; color:#4b5563; font-size:14.5px; }
+  .boton { display:inline-block; margin-top:6px; padding:11px 24px; border-radius:999px; background:var(--oro); color:#1b1407; text-decoration:none; font-weight:600; }
+  .oculto { display:none !important; }
+  @media (max-width:560px) { header nav { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="icono-96.png" width="40" height="40" alt="">
+  <div class="t"><b>Un Minuto de Derecho</b><small>Tu derecho al instante · Biblioteca Jurídica BJIM</small></div>
+  <nav>
+    <a href="ayuda.html">Ayuda</a>
+    <a href="privacidad.html">Privacidad</a>
+    <a id="abrirFuera" href="#" target="_blank" rel="noopener">Abrir en el navegador</a>
+  </nav>
+</header>
+<main>
+  <div id="carga">
+    <img src="icono-256.png" width="132" height="132" alt="Un Minuto de Derecho">
+    <p id="msg">Conectando con la biblioteca…</p>
+    <div id="ayuda">
+      La biblioteca tarda en abrirse dentro de la app. Suele pasar cuando el navegador tiene varias cuentas de Google abiertas a la vez.
+      Puede abrirla directamente:
+      <br><a class="boton" id="abrirBoton" href="#" target="_blank" rel="noopener">Abrir la biblioteca</a>
+    </div>
+  </div>
+  <iframe id="portal" title="Biblioteca Jurídica BJIM" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</main>
+<script>
+  // Dirección del portal (Google Apps Script).
+  var PORTAL = 'https:' + '\/\/script.google.com/macros/s/AKfycbxMG0yNmjoVJizck_3f_1ozUgnLEAg0Smys0ezIJy6gjL-xK29oyJCYOvkCl2Xn3ot1/exec';
+  var carga = document.getElementById('carga');
+  var listo = false;
+  document.getElementById('abrirFuera').href = PORTAL;
+  document.getElementById('abrirBoton').href = PORTAL;
+  function mostrar() { listo = true; carga.classList.add('oculto'); }
+  window.addEventListener('message', function (e) {
+    if (e && e.data && e.data.bjim === 'listo') mostrar();
+  });
+  function abrir() {
+    var f = document.getElementById('portal');
+    f.addEventListener('load', function () { setTimeout(function () { if (!listo) mostrar(); }, 2500); });
+    f.src = PORTAL;
+    setTimeout(function () {
+      if (!listo) {
+        document.getElementById('msg').textContent = 'La biblioteca no respondió todavía.';
+        document.getElementById('ayuda').style.display = 'block';
+      }
+    }, 15000);
+  }
+  if (!navigator.onLine) { location.href = 'offline.html'; } else { abrir(); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
